@@ -152,3 +152,9 @@
 .room { flex: 0 0 calc((100% - 64px) / 5); min-width: 210px; aspect-ratio: 4/4.4; scroll-snap-align: start; }
 @media (max-width: 960px) { .room-grid { grid-template-columns: none; } .room { flex-basis: 58%; } }
 .room-grid > .sk-card { flex: 0 0 calc((100% - 64px) / 5); min-width: 210px; }
+
+/* bigger brand logos */
+.brand-i img { height: 80px; max-width: 220px; }
+.brands-track { gap: 72px; }
+.brand-t { font-size: 38px; }
+@media (max-width: 760px) { .brand-i img { height: 56px; max-width: 160px; } .brands-track { gap: 44px; } .brand-t { font-size: 28px; } }
