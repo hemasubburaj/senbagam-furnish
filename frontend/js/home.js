@@ -141,9 +141,18 @@ async function renderCms() {
     }
     document.querySelector('[data-videos]').hidden = false;
   }
-  const brands = (cfg.brands || []).filter(b => b.name);
+  // a line that is just an image link (in either field) is treated as a logo
+  const isUrl = (v) => /^https?:\/\//i.test(String(v || '').trim());
+  const brands = (cfg.brands || []).map(b => {
+    let name = (b.name || '').trim(), logo = (b.logo || '').trim();
+    if (isUrl(name) && !logo) { logo = name; name = ''; }
+    else if (isUrl(name) && isUrl(logo)) { name = ''; }
+    return { name, logo };
+  }).filter(b => b.name || b.logo);
   if (brands.length) {
-    const item = b => b.logo && safe(b.logo) ? `<span class="brand-i"><img src="${esc(b.logo)}" alt="${esc(b.name)}" loading="lazy"></span>` : `<span class="brand-i brand-t">${esc(b.name)}</span>`;
+    const item = b => b.logo && safe(b.logo)
+      ? `<span class="brand-i"><img src="${esc(b.logo)}" alt="${esc(b.name || 'Brand logo')}" loading="lazy" referrerpolicy="no-referrer" onerror="${b.name ? "this.parentNode.className='brand-i brand-t';this.parentNode.textContent=this.alt" : "this.parentNode.remove()"}"></span>`
+      : `<span class="brand-i brand-t">${esc(b.name)}</span>`;
     const once = brands.map(item).join('');
     document.querySelector('[data-brand-list]').innerHTML = once.repeat((r => r + (r % 2))(Math.max(4, Math.ceil(16 / brands.length))));
     document.querySelector('[data-brands]').hidden = false;
