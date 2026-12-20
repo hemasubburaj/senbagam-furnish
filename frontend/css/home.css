@@ -143,3 +143,11 @@
 .brand-i:nth-child(4n+3).brand-t { letter-spacing: .12em; text-transform: uppercase; font-size: 24px; color: #2b1a14; }
 .brand-i:nth-child(4n+4).brand-t { font-weight: 900; color: #b3261e; font-size: 32px; }
 .brands-track:hover { animation-play-state: paused; }
+
+/* shop-by-room as a horizontal card row (reference "Shop by Need") */
+.sec-head-l { display: flex; justify-content: space-between; align-items: flex-end; text-align: left; gap: 12px; }
+.sec-head-l h2 { margin-bottom: 4px; }
+.room-grid { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
+.room-grid::-webkit-scrollbar { display: none; }
+.room { flex: 0 0 calc((100% - 64px) / 5); min-width: 210px; aspect-ratio: 4/4.4; scroll-snap-align: start; }
+@media (max-width: 960px) { .room-grid { grid-template-columns: none; } .room { flex-basis: 58%; } }
