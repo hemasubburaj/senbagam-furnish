@@ -151,3 +151,4 @@
 .room-grid::-webkit-scrollbar { display: none; }
 .room { flex: 0 0 calc((100% - 64px) / 5); min-width: 210px; aspect-ratio: 4/4.4; scroll-snap-align: start; }
 @media (max-width: 960px) { .room-grid { grid-template-columns: none; } .room { flex-basis: 58%; } }
+.room-grid > .sk-card { flex: 0 0 calc((100% - 64px) / 5); min-width: 210px; }
