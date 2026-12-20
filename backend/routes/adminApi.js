@@ -80,6 +80,10 @@ router.get('/settings', async (req, res) => {
   }
 });
 
+const cleanList = (arr, keys) => (Array.isArray(arr) ? arr : []).slice(0, 40).map(o => {
+  const r = {}; keys.forEach(k => { r[k] = String((o && o[k]) || '').trim().slice(0, 500); }); return r;
+});
+
 router.put('/settings', async (req, res) => {
   try {
     const b = req.body || {};
@@ -91,7 +95,10 @@ router.put('/settings', async (req, res) => {
       free_shipping_above: num(b.free_shipping_above),
       delivery_info: String(b.delivery_info || '').trim(),
       shipping_policy: String(b.shipping_policy || '').trim(),
-      return_policy: String(b.return_policy || '').trim()
+      return_policy: String(b.return_policy || '').trim(),
+      brands: cleanList(b.brands, ['name', 'logo']).filter(x => x.name),
+      videos: cleanList(b.videos, ['url', 'title', 'product_slug']).filter(x => x.url),
+      banners: cleanList(b.banners, ['image', 'link', 'alt']).filter(x => x.image)
     }, { new: true, upsert: true, setDefaultsOnInsert: true });
     res.json(doc);
   } catch (err) {

@@ -176,6 +176,11 @@
         <div class="field"><label>Default delivery time (shown on every product)</label><input type="text" id="s-delivery" placeholder="e.g. 5–7 working days"></div>
         <div class="field"><label>Default shipping policy</label><textarea id="s-shippol"></textarea></div>
         <div class="field"><label>Default returns &amp; exchange policy</label><textarea id="s-retpol"></textarea></div>
+        <h3 style="margin:26px 0 6px;">Homepage content</h3>
+        <div class="hint" style="margin-bottom:10px;">One item per line, parts separated by <b>|</b>. A section stays hidden on the website until you add at least one line.</div>
+        <div class="field"><label>Brands (scrolling strip) — <i>Brand name | logo image URL (optional)</i></label><textarea id="s-brands" rows="4" placeholder="Butterfly | https://.../butterfly.png&#10;Prestige"></textarea></div>
+        <div class="field"><label>Product videos — <i>Video .mp4 URL <u>or Instagram reel link</u> | Title | Product slug (optional)</i></label><textarea id="s-videos" rows="4" placeholder="https://.../cot.mp4 | Mahogany cot | mahogany-queen-cot"></textarea></div>
+        <div class="field"><label>Promo banners — <i>Image URL | Link | Alt text</i></label><textarea id="s-banners" rows="4" placeholder="https://.../bedroom.jpg | products.html?category=Bedroom | Bedroom sets"></textarea></div>
         <div class="hint">Each product can override delivery / shipping / returns in its own edit form. Leave blank to show nothing.</div>
         <button type="submit" class="btn primary">Save settings</button> <span id="settings-msg" style="font-size:12px; margin-left:10px;"></span>
       </form>
@@ -658,9 +663,14 @@ async function loadSettings() {
     document.getElementById('s-delivery').value = s.delivery_info || '';
     document.getElementById('s-shippol').value = s.shipping_policy || '';
     document.getElementById('s-retpol').value = s.return_policy || '';
+    document.getElementById('s-brands').value = (s.brands || []).map(x => [x.name, x.logo].filter((v, i) => i === 0 || v).join(' | ')).join('\n');
+    document.getElementById('s-videos').value = (s.videos || []).map(x => [x.url, x.title, x.product_slug].join(' | ').replace(/( \| )+$/, '')).join('\n');
+    document.getElementById('s-banners').value = (s.banners || []).map(x => [x.image, x.link, x.alt].join(' | ').replace(/( \| )+$/, '')).join('\n');
   } catch (e) { document.getElementById('settings-msg').textContent = e.message; }
   loadCoupons();
 }
+
+const lines = (id) => document.getElementById(id).value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0]);
 
 document.getElementById('settings-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -672,7 +682,10 @@ document.getElementById('settings-form').addEventListener('submit', async (e) =>
       free_shipping_above: document.getElementById('s-free').value,
       delivery_info: document.getElementById('s-delivery').value,
       shipping_policy: document.getElementById('s-shippol').value,
-      return_policy: document.getElementById('s-retpol').value
+      return_policy: document.getElementById('s-retpol').value,
+      brands: lines('s-brands').map(p => ({ name: p[0], logo: p[1] })),
+      videos: lines('s-videos').map(p => ({ url: p[0], title: p[1], product_slug: p[2] })),
+      banners: lines('s-banners').map(p => ({ image: p[0], link: p[1], alt: p[2] }))
     }) });
     msg.style.color = '#2E7D32'; msg.textContent = 'Saved ✓';
   } catch (err) { msg.style.color = '#B23A3A'; msg.textContent = err.message; }

@@ -92,7 +92,66 @@ async function renderTestimonials() {
   } catch { /* silently skip */ }
 }
 
+/* ---------- admin-managed: banners, videos, brands ---------- */
+async function renderCms() {
+  const cfg = await getConfig();
+  const safe = (u) => /^(https?:\/\/|\/|[\w\-./]+\.(html|jpe?g|png|webp|svg|mp4|webm))/i.test(u) ? u : '';
+  const banners = (cfg.banners || []).filter(b => safe(b.image));
+  if (banners.length) {
+    document.querySelector('[data-banner-list]').innerHTML = banners.map(b =>
+      `<a class="banner" href="${esc(b.link || 'products.html')}"><img src="${esc(b.image)}" alt="${esc(b.alt || '')}" loading="lazy"><span class="gold-btn">SHOP NOW <span>&rarr;</span></span></a>`).join('');
+    document.querySelector('[data-banners]').hidden = false;
+  }
+  const videos = (cfg.videos || []).filter(v => safe(v.url));
+  if (videos.length) {
+    const igCode = (u) => { const m = String(u).match(/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|reels|p)\/([\w-]+)/i); return m ? m[1] : ''; };
+    document.querySelector('[data-vid-list]').innerHTML = videos.map((v, i) => igCode(v.url) ? `
+      <div class="vid vid-ig" data-i="${i}">
+        <iframe src="https://www.instagram.com/reel/${igCode(v.url)}/embed" loading="lazy" allowfullscreen scrolling="no" title="${esc(v.title || 'Instagram reel')}"></iframe>
+        ${v.product_slug ? `<div class="vid-cap vid-cap-ig"><a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a></div>` : ''}
+      </div>` : `
+      <div class="vid" data-i="${i}">
+        <video src="${esc(v.url)}" muted loop playsinline preload="metadata" ${i < 4 ? 'autoplay' : ''}></video>
+        <button type="button" class="vid-snd" aria-label="Toggle sound">&#128263;</button>
+        <div class="vid-cap">${v.title ? `<b>${esc(v.title)}</b>` : ''}${v.product_slug ? `<a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a>` : ''}</div>
+      </div>`).join('');
+    const list = document.querySelector('[data-vid-list]');
+    list.addEventListener('click', e => {
+      const b = e.target.closest('.vid-snd'); if (!b) return;
+      const v = b.parentElement.querySelector('video'); if (!v) return; v.muted = !v.muted; b.innerHTML = v.muted ? '&#128263;' : '&#128266;'; v.play().catch(() => {});
+    });
+    // play only what is on screen
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(x => { const v = x.target.querySelector('video'); if (!v) return; x.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: .4 });
+      list.querySelectorAll('.vid').forEach(el => io.observe(el));
+    }
+    document.querySelector('[data-vid-prev]').onclick = () => list.scrollBy({ left: -list.clientWidth * .8, behavior: 'smooth' });
+    document.querySelector('[data-vid-next]').onclick = () => list.scrollBy({ left: list.clientWidth * .8, behavior: 'smooth' });
+    // gentle auto-scroll ("running"), paused on hover / touch / reduced-motion
+    if (videos.length > 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let paused = false, dir = 1;
+      ['mouseenter', 'touchstart', 'focusin'].forEach(ev => list.addEventListener(ev, () => { paused = true; }, { passive: true }));
+      ['mouseleave', 'touchend', 'focusout'].forEach(ev => list.addEventListener(ev, () => { setTimeout(() => { paused = false; }, 1500); }, { passive: true }));
+      setInterval(() => {
+        if (paused || document.hidden) return;
+        const max = list.scrollWidth - list.clientWidth;
+        if (list.scrollLeft >= max - 2) dir = -1; else if (list.scrollLeft <= 2) dir = 1;
+        list.scrollBy({ left: dir * list.querySelector('.vid').offsetWidth * 0.5, behavior: 'smooth' });
+      }, 3200);
+    }
+    document.querySelector('[data-videos]').hidden = false;
+  }
+  const brands = (cfg.brands || []).filter(b => b.name);
+  if (brands.length) {
+    const item = b => b.logo && safe(b.logo) ? `<span class="brand-i"><img src="${esc(b.logo)}" alt="${esc(b.name)}" loading="lazy"></span>` : `<span class="brand-i brand-t">${esc(b.name)}</span>`;
+    const once = brands.map(item).join('');
+    document.querySelector('[data-brand-list]').innerHTML = once.repeat((r => r + (r % 2))(Math.max(4, Math.ceil(16 / brands.length))));
+    document.querySelector('[data-brands]').hidden = false;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  renderCms();
   initHeroSlider();
   renderHomeData();
   renderTestimonials();

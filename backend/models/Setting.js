@@ -9,7 +9,10 @@ const settingSchema = new mongoose.Schema({
   free_shipping_above: { type: Number, default: 0, min: 0 },    // 0 = no free-shipping threshold
   delivery_info: { type: String, default: '' },
   shipping_policy: { type: String, default: '' },
-  return_policy: { type: String, default: '' }
+  return_policy: { type: String, default: '' },
+  brands:  [{ _id: false, name: String, logo: String }],
+  videos:  [{ _id: false, url: String, title: String, product_slug: String }],
+  banners: [{ _id: false, image: String, link: String, alt: String }]
 }, schemaOptions);
 
 module.exports = mongoose.model('Setting', settingSchema);

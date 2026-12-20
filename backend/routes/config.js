@@ -22,7 +22,10 @@ router.get('/', async (req, res) => {
       free_shipping_above: s.free_shipping_above || 0,
       delivery_info: s.delivery_info || '',
       shipping_policy: s.shipping_policy || '',
-      return_policy: s.return_policy || ''
+      return_policy: s.return_policy || '',
+      brands: s.brands || [],
+      videos: s.videos || [],
+      banners: s.banners || []
     });
   } catch (err) {
     res.status(500).json({ error: 'Could not load settings.' });
