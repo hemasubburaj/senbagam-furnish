@@ -670,7 +670,7 @@ async function loadSettings() {
   loadCoupons();
 }
 
-const lines = (id) => document.getElementById(id).value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0]);
+const hpLines = (id) => document.getElementById(id).value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0]);
 
 document.getElementById('settings-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -683,9 +683,9 @@ document.getElementById('settings-form').addEventListener('submit', async (e) =>
       delivery_info: document.getElementById('s-delivery').value,
       shipping_policy: document.getElementById('s-shippol').value,
       return_policy: document.getElementById('s-retpol').value,
-      brands: lines('s-brands').map(p => ({ name: p[0], logo: p[1] })),
-      videos: lines('s-videos').map(p => ({ url: p[0], title: p[1], product_slug: p[2] })),
-      banners: lines('s-banners').map(p => ({ image: p[0], link: p[1], alt: p[2] }))
+      brands: hpLines('s-brands').map(p => ({ name: p[0], logo: p[1] })),
+      videos: hpLines('s-videos').map(p => ({ url: p[0], title: p[1], product_slug: p[2] })),
+      banners: hpLines('s-banners').map(p => ({ image: p[0], link: p[1], alt: p[2] }))
     }) });
     msg.style.color = '#2E7D32'; msg.textContent = 'Saved ✓';
   } catch (err) { msg.style.color = '#B23A3A'; msg.textContent = err.message; }
