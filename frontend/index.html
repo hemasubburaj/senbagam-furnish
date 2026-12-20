@@ -4,119 +4,165 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Senbagam Furniture — Furniture Built to Live In</title>
+<meta property="og:title" content="Senbagam Furniture — Furniture Built to Live In">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Senbagam Furniture">
 <meta name="description" content="Solid-wood furniture and considered home goods, made to be used daily and to age well.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chrome.css">
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-
-<header class="nav">
-  <div class="wrap">
-    <a href="index.html" class="brand">Senbagam<span> Furniture</span></a>
-    <nav>
-      <ul class="nav-links">
-        <li><a href="index.html" class="active">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="products.html">Products</a></li>
-        <li><a href="testimonials.html">Testimonials</a></li>
-      <li><a href="contact.html">Contact</a></li>
-<li><a href="track-order.html">Track Order</a></li>
-      </ul>
-    </nav>
-    <div class="nav-actions">
-      <a class="icon-btn" href="cart.html" aria-label="View cart">
-        🛒<span class="cart-count" data-cart-count>0</span>
-      </a>
-      <button class="nav-toggle icon-btn" data-nav-toggle aria-label="Menu">☰</button>
+<!-- SITE HEADER (shared) -->
+<div class="marq marq-top"><div class="marq-track"><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span></div></div>
+<header class="site-head" id="head-nav">
+  <div class="head-main wrap-wide">
+    <button class="nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a href="index.html" class="logo" aria-label="Senbagam Furniture home">
+      <span class="logo-name">Senbagam<b> Furniture</b></span>
+      <span class="logo-tag">Est. 1997 &middot; Tirupur</span>
+    </a>
+    <form class="search" id="site-search-form" action="products.html" method="get" role="search" autocomplete="off">
+      <input id="site-search" name="q" type="search" placeholder="Search for furniture" aria-label="Search products">
+      <button type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <div class="search-pop" id="search-pop" hidden></div>
+    </form>
+    <a class="head-wa" data-wa-link href="contact.html" target="_blank" rel="noopener">
+      <span class="wa-dot"><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.3.3-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3Z"/></svg></span>
+      <span class="wa-txt"><small>Need help? Chat with us</small><b data-wa-number>WhatsApp</b></span>
+    </a>
+    <div class="head-icons">
+      <a class="h-ico" href="track-order.html"><span class="h-ico-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span><em>Track</em></a>
+      <a class="h-ico" href="wishlist.html" data-wish-link><span class="h-ico-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9Z"/></svg><span class="badge" data-wish-count style="display:none">0</span></span><em>Wishlist</em></a>
+      <a class="h-ico" href="cart.html" aria-label="View cart"><span class="h-ico-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span class="badge" data-cart-count>0</span></span><em>Cart</em></a>
     </div>
   </div>
+  <nav class="head-nav" aria-label="Categories">
+    <div class="wrap-wide head-nav-in">
+      <ul id="nav-cats" class="nav-cats"></ul>
+      <div class="nav-right"><a class="nav-link" href="about.html">About</a><a class="nav-link" href="testimonials.html">Reviews</a><a class="nav-pill" href="contact.html">Contact us</a></div>
+    </div>
+  </nav>
+  <div class="mega" id="mega" hidden></div>
 </header>
-
-<div class="material-rail"><div class="material-rail-track" data-material-rail></div></div>
-
-<!-- ================= HERO ================= -->
-<section class="hero">
-  <div class="wrap">
-    <div class="hero-copy">
-      <span class="eyebrow">New Season · Solid Wood</span>
-      <h1>Furniture that <em>settles in</em>, not just moves in.</h1>
-      <p class="lede">Oak, walnut, brass and linen — pieces built to be used every day, finished to age with the household around them.</p>
-      <div class="hero-actions">
-        <a href="products.html" class="btn btn-primary">Shop the collection</a>
-        <a href="about.html" class="btn btn-outline">Our craft</a>
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-panel">
+    <div class="drawer-top"><b>Menu</b><button type="button" data-drawer-close aria-label="Close menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer-sec">Shop by category</div>
+    <ul data-drawer-cats></ul>
+    <div class="drawer-sec">More</div>
+    <ul><li><a href="products.html">All products</a></li><li><a href="track-order.html">Track order</a></li><li><a href="wishlist.html">Wishlist</a></li><li><a href="about.html">About us</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="contact.html">Contact us</a></li></ul>
+  </div>
+</div>
+<!-- /SITE HEADER -->
+<!-- ================= HERO CAROUSEL ================= -->
+<section class="hc">
+  <div class="wrap-wide">
+    <div class="hc-stage">
+      <div class="hc-track" data-hc-track>
+        <article class="hc-slide">
+          <div class="hc-copy">
+            <span class="hc-pill">Combo 1</span>
+            <h1>Mahogany Queen Bedroom Set</h1>
+            <p>Cot, wardrobe, dressing table, chairs &amp; teapoy &mdash; swap any piece to suit your room.</p>
+            <div class="hc-price"><b>&#8377;29,999</b></div>
+            <a class="hc-cta" href="products.html?category=Combos">Shop now <span>&rarr;</span></a>
+          </div>
+          <div class="hc-img"><img src="images/combos/combo-1.jpeg" alt="Combo 1 — Mahogany Queen Bedroom Set"></div>
+        </article>
+        <article class="hc-slide">
+          <div class="hc-copy">
+            <span class="hc-pill">Karikalan Combo 2</span>
+            <h1>Full Home Set &mdash; 13 Pieces</h1>
+            <p>Bedroom, living room &amp; pooja in one complete set, built from solid wood.</p>
+            <div class="hc-price"><b>&#8377;39,999</b></div>
+            <a class="hc-cta" href="products.html?category=Combos">Shop now <span>&rarr;</span></a>
+          </div>
+          <div class="hc-img"><img src="images/combos/karikalan-combo-2.jpeg" alt="Karikalan Combo 2 — Full Home Set"></div>
+        </article>
+        <article class="hc-slide">
+          <div class="hc-copy">
+            <span class="hc-pill">Rajarajan Combo 3</span>
+            <h1>Our Most Complete Set</h1>
+            <p>Includes a 6 ft pooja rack. Our largest combo for a fully furnished home.</p>
+            <div class="hc-price"><b>&#8377;44,999</b></div>
+            <a class="hc-cta" href="products.html?category=Combos">Shop now <span>&rarr;</span></a>
+          </div>
+          <div class="hc-img"><img src="images/combos/combo-3-rajarajan.jpeg" alt="Rajarajan Combo 3"></div>
+        </article>
       </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><b>12 yrs</b><span>Frame warranty</span></div>
-        <div class="hero-stat"><b>4.8/5</b><span>Customer rating</span></div>
-        <div class="hero-stat"><b>Tamil Nadu</b><span>Made & shipped</span></div>
-      </div>
-    </div>
-
-    <div class="hero-visual">
-      <div class="hero-slide active">
-        <div class="hero-frame">
-          <img src="images/combos/combo-1.jpeg" alt="Combo 1 — Mahogany Queen Bedroom Set" style="width:100%; height:100%; object-fit:cover;">
-        </div>
-        <div class="hero-caption">
-          <h3>Combo 1 — Mahogany Queen Set</h3>
-          <p>Cot, wardrobe, dressing table, chairs & teapoy.</p>
-          <span class="price-now">₹29,999</span>
-        </div>
-      </div>
-      <div class="hero-slide">
-        <div class="hero-frame">
-          <img src="images/combos/karikalan-combo-2.jpeg" alt="Karikalan Combo 2 — Full Home Set" style="width:100%; height:100%; object-fit:cover;">
-        </div>
-        <div class="hero-caption">
-          <h3>Karikalan Combo 2</h3>
-          <p>Bedroom, living room & pooja — 13 pieces in one set.</p>
-          <span class="price-now">₹39,999</span>
-        </div>
-      </div>
-      <div class="hero-slide">
-        <div class="hero-frame">
-          <img src="images/combos/combo-3-rajarajan.jpeg" alt="Rajarajan Combo 3" style="width:100%; height:100%; object-fit:cover;">
-        </div>
-        <div class="hero-caption">
-          <h3>Rajarajan Combo 3</h3>
-          <p>Our most complete set, with a 6 ft pooja rack.</p>
-          <span class="price-now">₹44,999</span>
-        </div>
-      </div>
-      <div class="hero-dots" data-hero-dots></div>
+      <button class="hc-nav hc-prev" data-hc-prev aria-label="Previous slide">&#8249;</button>
+      <button class="hc-nav hc-next" data-hc-next aria-label="Next slide">&#8250;</button>
+      <div class="hc-dots" data-hc-dots></div>
     </div>
   </div>
 </section>
 
-<!-- ================= CATEGORY STRIP ================= -->
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">Shop by room</span>
-        <h2>Find your material</h2>
+<!-- ================= CATEGORY BAND ================= -->
+<section class="gband" data-cat-band hidden>
+  <div class="wrap-wide gband-in">
+    <div class="gband-label"><span>Shop categories</span></div>
+    <div class="gband-scroll" data-cat-chips></div>
+  </div>
+</section>
+
+<!-- ================= SHOP BY ROOM ================= -->
+<section class="sec">
+  <div class="wrap-wide">
+    <div class="sec-head"><h2>Shop by room</h2><p>From a single piece to a complete set &mdash; pick the room you&rsquo;re furnishing.</p></div>
+    <div class="room-grid" data-category-strip></div>
+  </div>
+</section>
+
+<!-- ================= COMBOS PANEL ================= -->
+<section class="sec sec-tight" data-combo-panel hidden>
+  <div class="wrap-wide">
+    <div class="split">
+      <div class="split-l">
+        <span class="split-eyebrow">Ready-made sets</span>
+        <h2>Complete <em>combos</em>,<br>swap what you like</h2>
+        <p>Every combo comes with a default set of pieces. Change any piece in the combo and the price updates instantly.</p>
+        <div class="split-inside"><b>What&rsquo;s inside</b><div class="chips" data-combo-chips></div></div>
+        <a class="gold-btn" href="products.html?category=Combos">Shop all combos <span>&rarr;</span></a>
+        <div class="split-meta" data-combo-meta></div>
       </div>
-      <p class="lede">Every category is built from a small set of honest materials — no veneers pretending to be something else.</p>
-    </div>
-    <div class="cat-strip" data-category-strip>
-      <!-- filled by JS -->
+      <div class="split-r" data-combo-grid></div>
     </div>
   </div>
 </section>
 
-<!-- ================= FEATURED COLLECTION ================= -->
-<section class="section" style="padding-top:0;">
-  <div class="wrap">
-    <div class="collection-intro section-head">
-      <div>
-        <span class="eyebrow">Our Favourite Collection</span>
-        <h2>Pieces we'd put in our own homes</h2>
+<!-- ================= FEATURED ================= -->
+<section class="sec">
+  <div class="wrap-wide">
+    <div class="sec-head"><h2>Our favourite pieces</h2><p>Furniture that earns its place in your home, every single day.</p></div>
+    <div class="product-grid" data-featured-products></div>
+    <div class="center"><a class="pill-link pl-lg" href="products.html">View all products <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<div data-cat-blocks></div>
+
+<!-- ================= WHY SENBAGAM ================= -->
+<section class="sec sec-tight">
+  <div class="wrap-wide why">
+    <div class="why-img"><img src="images/brand/senbagam-logo.jpeg" alt="Senbagam Furniture — founder and brand" loading="lazy"></div>
+    <div class="why-body">
+      <span class="eyebrow">Why families choose us</span>
+      <h2>Furniture made in Tirupur, trusted since 1997</h2>
+      <div class="why-stats">
+        <div><b>1997</b><span>Established</span></div>
+        <div><b>Pan-India</b><span>Delivery</span></div>
+        <div><b>COD</b><span>Pay on delivery</span></div>
       </div>
-      <p class="lede">We're inspired by how fluid home and work have become — furniture here has to earn its place in both.</p>
-    </div>
-    <div class="product-grid" data-featured-products>
-      <!-- filled by JS -->
+      <div class="why-tiles">
+        <div><i>&#10003;</i><b>Solid-wood build</b><span>Mahogany, teak and engineered wood &mdash; no hidden veneers.</span></div>
+        <div><i>&#10003;</i><b>Swap any piece</b><span>Customise combos and see the price change instantly.</span></div>
+        <div><i>&#10003;</i><b>Pay on delivery</b><span>Cash on Delivery &mdash; nothing to pay online.</span></div>
+        <div><i>&#10003;</i><b>Direct WhatsApp help</b><span>Ask us anything before you order.</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -124,8 +170,8 @@
 <!-- ================= TESTIMONIALS ================= -->
 <section class="testimonial-panel">
   <div class="wrap">
-    <span class="eyebrow">What people say</span>
-    <h2 style="color:var(--linen); margin-top:8px;">Trusted by households across Tamil Nadu</h2>
+    <span class="eyebrow" style="color:var(--gold)">What people say</span>
+    <h2 style="color:#fff; margin-top:8px;">Trusted by households across Tamil Nadu</h2>
     <div class="testimonial-grid" data-testimonials>
       <!-- filled by JS -->
     </div>
@@ -133,41 +179,39 @@
 </section>
 
 <!-- ================= FOOTER ================= -->
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <div class="brand" style="color:var(--linen);">Senbagam<span> Furniture</span></div>
-        <p style="margin-top:16px;">Solid-wood furniture and home goods, designed in-house and shipped across India.</p>
-      </div>
-      <div>
-        <h4>Shop</h4>
-        <ul>
-          <li><a href="products.html">All products</a></li>
-          <li><a href="products.html?category=Combos">Combos</a></li>
-          <li><a href="products.html?category=Bedroom">Bedroom</a></li>
-          <li><a href="products.html?category=Living%20Room">Living Room</a></li>
-          <li><a href="products.html?category=Pooja">Pooja</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Company</h4>
-        <ul>
-          <li><a href="about.html">About us</a></li>
-          <li><a href="testimonials.html">Testimonials</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li><a href="track-order.html">Track order</a></li>
-        </ul>
-      </div>
+<!-- SITE FOOTER (shared) -->
+<div class="marq marq-foot"><div class="marq-track"><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span><span><i></i>Shipped across India</span><span><i></i>Cash on Delivery available</span><span><i></i>Solid-wood furniture since 1997</span><span><i></i>Swap pieces inside every combo</span><span><i></i>Made in Tirupur, Tamil Nadu</span></div></div>
+<footer class="site-foot">
+  <div class="wrap-wide">
+    <div class="foot-tiles">
+      <a class="ft" data-wa-link href="contact.html" target="_blank" rel="noopener"><span class="ft-i ft-wa"><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.3.3-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3Z"/></svg></span><span><small>WhatsApp us</small><b data-wa-number>Chat with us</b></span></a>
+      <a class="ft" href="tel:+918778438283"><span class="ft-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></span><span><small>Call us</small><b>+91 87784 38283</b></span></a>
+      <a class="ft" href="mailto:info@senbagamfurniture.com"><span class="ft-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><small>Email us</small><b>info@senbagamfurniture.com</b></span></a>
+      <a class="ft" href="https://www.google.com/maps/dir/?api=1&amp;destination=N.M.P.%20Nagar%2C%20RVE%20Nagar%2C%20Valliammai%20Nagar%2C%20Tiruppur%2C%20Tamil%20Nadu%20641606" target="_blank" rel="noopener"><span class="ft-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><small>Visit our store</small><b>Tiruppur, Tamil Nadu</b></span></a>
     </div>
-    <div class="footer-note">
-      <span>© 2026 Senbagam Furniture. Established 1997, Tirupur.</span>
-      <span><a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a></span>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-logo"><span class="logo-name">Senbagam<b> Furniture</b></span><span class="logo-tag">Est. 1997 &middot; Tirupur</span></div>
+        <p>Solid-wood furniture and home goods, designed in-house and shipped across India. Every combo can be swapped piece by piece to suit your home.</p>
+      </div>
+      <div><h4>Shop</h4><ul data-footer-cats></ul></div>
+      <div><h4>Help &amp; Info</h4><ul>
+        <li><a href="products.html">All products</a></li><li><a href="cart.html">Your cart</a></li><li><a href="wishlist.html">Wishlist</a></li><li><a href="track-order.html">Track your order</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="about.html">About us</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="foot-contact"><h4>Contact</h4>
+        <p>N.M.P. Nagar, RVE Nagar,<br>Valliammai Nagar,<br>Tiruppur &ndash; 641606</p>
+        <p><a href="tel:+918778438283">+91 87784 38283</a><br><a href="mailto:info@senbagamfurniture.com">info@senbagamfurniture.com</a></p></div>
     </div>
+    <div class="foot-note"><span>&copy; 2026 Senbagam Furniture. Established 1997, Tirupur.</span><span>Cash on Delivery &middot; Shipped across India</span></div>
   </div>
+  <div class="foot-giant" aria-hidden="true">Senbagam</div>
 </footer>
+<a class="wa-float" data-wa-link href="contact.html" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.3.3-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3Z"/></svg></a>
+<!-- /SITE FOOTER -->
 
 <script src="js/main.js"></script>
+<script src="js/chrome.js"></script>
 <script src="js/home.js"></script>
 </body>
 </html>

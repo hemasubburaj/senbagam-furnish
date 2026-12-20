@@ -46,6 +46,14 @@
   .field input, .field textarea, .field select { width:100%; padding:9px 11px; border:1px solid var(--line); font-size:13px; font-family:inherit; }
   .field textarea { min-height:70px; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .adv { border:1px solid var(--line); margin:10px 0; padding:0 14px; }
+  .adv > summary { cursor:pointer; padding:12px 0; font-size:13px; font-weight:700; color:var(--moss); }
+  .adv[open] > summary { border-bottom:1px solid var(--line); margin-bottom:12px; }
+  .hint { font-size:11px; color:var(--taupe); margin:-2px 0 6px; line-height:1.5; }
+  .field textarea.tall { min-height:130px; font-family:ui-monospace, Menlo, monospace; font-size:12px; }
+  .pick-list { max-height:150px; overflow:auto; border:1px solid var(--line); padding:8px 10px; font-size:13px; }
+  .pick-list label { display:flex; gap:8px; align-items:center; text-transform:none; letter-spacing:0; font-size:13px; color:var(--ink); margin:0 0 4px; }
+  .pick-list input { width:auto; }
   .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
   select.status-select { padding:5px 8px; font-size:12px; border:1px solid var(--line); }
 
@@ -107,6 +115,7 @@
     <button data-tab="products">Products</button>
     <button data-tab="orders">Orders</button>
     <button data-tab="messages">Messages</button>
+    <button data-tab="settings">Settings</button>
   </nav>
 
   <main>
@@ -156,6 +165,43 @@
 
     
 
+    <section id="panel-settings" class="panel">
+      <h2>Store settings</h2>
+      <form id="settings-form" style="background:#fff; border:1px solid var(--line); padding:22px; max-width:720px;">
+        <div class="row2">
+          <div class="field"><label>WhatsApp number (with country code)</label><input type="text" id="s-whatsapp" placeholder="e.g. 919876543210"></div>
+          <div class="field"><label>Shipping charge (₹) — 0 = free</label><input type="number" min="0" id="s-ship"></div>
+        </div>
+        <div class="field"><label>Free shipping above (₹) — 0 = no free-shipping offer</label><input type="number" min="0" id="s-free" style="max-width:240px;"></div>
+        <div class="field"><label>Default delivery time (shown on every product)</label><input type="text" id="s-delivery" placeholder="e.g. 5–7 working days"></div>
+        <div class="field"><label>Default shipping policy</label><textarea id="s-shippol"></textarea></div>
+        <div class="field"><label>Default returns &amp; exchange policy</label><textarea id="s-retpol"></textarea></div>
+        <div class="hint">Each product can override delivery / shipping / returns in its own edit form. Leave blank to show nothing.</div>
+        <button type="submit" class="btn primary">Save settings</button> <span id="settings-msg" style="font-size:12px; margin-left:10px;"></span>
+      </form>
+
+      <h2 style="margin-top:36px;">Coupons</h2>
+      <form id="coupon-form" style="background:#fff; border:1px solid var(--line); padding:22px; max-width:720px; margin-bottom:16px;">
+        <div class="row2">
+          <div class="field"><label>Code</label><input type="text" id="c-code" placeholder="e.g. PONGAL10" maxlength="20" required style="text-transform:uppercase;"></div>
+          <div class="field"><label>Type</label><select id="c-type"><option value="percent">Percent off (%)</option><option value="flat">Flat amount off (₹)</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Value</label><input type="number" min="1" step="0.01" id="c-value" required></div>
+          <div class="field"><label>Minimum order (₹, optional)</label><input type="number" min="0" id="c-min"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Max discount (₹, for % coupons, optional)</label><input type="number" min="0" id="c-max"></div>
+          <div class="field"><label>Expires on (optional)</label><input type="date" id="c-exp"></div>
+        </div>
+        <button type="submit" class="btn primary">Add coupon</button> <span id="coupon-form-msg" style="font-size:12px; color:#B23A3A; margin-left:10px;"></span>
+      </form>
+      <table>
+        <thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+        <tbody id="coupons-table"></tbody>
+      </table>
+    </section>
+
     <section id="panel-messages" class="panel">
       <h2>Contact messages</h2>
       <table>
@@ -168,7 +214,7 @@
 
 <!-- Product create/edit modal -->
 <div class="modal-bg" id="product-modal-bg">
-  <div class="modal" style="max-width:580px;">
+  <div class="modal" style="max-width:720px;">
     <h3 id="product-modal-title">New product</h3>
     <form id="product-form">
       <input type="hidden" id="p-id">
@@ -196,6 +242,54 @@
       <div class="field">
         <label><input type="checkbox" id="p-featured" style="width:auto; margin-right:8px;">Featured on homepage</label>
       </div>
+
+      <details class="adv"><summary>Gallery &amp; video</summary>
+        <div class="field"><label>More images — one path or URL per line</label>
+          <div class="hint">The main image above is always shown first. Add extra angles here.</div>
+          <textarea id="p-images" class="tall" placeholder="/images/products/bed-side.jpeg"></textarea></div>
+        <div class="field"><label>Video (mp4 link or YouTube link, optional)</label><input type="text" id="p-video"></div>
+      </details>
+
+      <details class="adv"><summary>Highlights &amp; specifications</summary>
+        <div class="field"><label>Highlights — one per line</label><textarea id="p-highlights" class="tall" placeholder="Solid teak wood frame&#10;10-year warranty"></textarea></div>
+        <div class="field"><label>Specifications — one per line as  Label: Value</label><textarea id="p-specs" class="tall" placeholder="Dimensions: 78 x 62 x 40 in&#10;Weight: 85 kg"></textarea></div>
+        <div class="row2">
+          <div class="field"><label>SKU / product ID (optional)</label><input type="text" id="p-sku"></div>
+          <div class="field"><label>Tags (comma separated, optional)</label><input type="text" id="p-tags"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Rating 0–5 (only if you have real reviews)</label><input type="number" min="0" max="5" step="0.1" id="p-rating"></div>
+          <div class="field"><label>Number of reviews</label><input type="number" min="0" id="p-reviews"></div>
+        </div>
+      </details>
+
+      <details class="adv"><summary>Options — variants, colours, sizes</summary>
+        <div class="field"><label>Variants — one per line as  Name | Price | Stock</label>
+          <div class="hint">Price and stock are optional — leave blank to use the product's own. Example: <code>Queen size | 24500 | 4</code></div>
+          <textarea id="p-variants" class="tall"></textarea></div>
+        <div class="row2">
+          <div class="field"><label>Colours (comma separated)</label><input type="text" id="p-colors" placeholder="Walnut, Teak"></div>
+          <div class="field"><label>Sizes (comma separated)</label><input type="text" id="p-sizes" placeholder="Single, Double"></div>
+        </div>
+      </details>
+
+      <details class="adv"><summary>What's included (item list for sets &amp; combos)</summary>
+        <div class="field"><label>One item per line as  Category | Item name | Qty | Image (optional)</label>
+          <div class="hint">Paste the whole list at once. Example: <code>Cooking vessels | Pressure cooker 5L | 1</code><br><span id="inc-counter" style="color:var(--moss); font-weight:600;"></span></div>
+          <textarea id="p-included" class="tall" style="min-height:200px;"></textarea></div>
+      </details>
+
+      <details class="adv"><summary>Delivery, shipping &amp; returns</summary>
+        <div class="hint">Leave blank to use the store defaults from the Settings tab.</div>
+        <div class="field"><label>Estimated delivery</label><input type="text" id="p-delivery" placeholder="e.g. 5–7 working days"></div>
+        <div class="field"><label>Shipping policy</label><textarea id="p-shippol"></textarea></div>
+        <div class="field"><label>Returns &amp; exchange policy</label><textarea id="p-retpol"></textarea></div>
+      </details>
+
+      <details class="adv"><summary>FAQs &amp; related products</summary>
+        <div class="field"><label>FAQs — one per line as  Question | Answer</label><textarea id="p-faqs" class="tall"></textarea></div>
+        <div class="field"><label>Related products (tick to hand-pick; otherwise same-category products are shown)</label><div class="pick-list" id="p-related-list"></div></div>
+      </details>
 
       <div id="combo-builder-admin" style="display:none; border-top:1px solid var(--line); margin-top:6px; padding-top:16px;">
         <label style="display:block; margin-bottom:10px;">Combo items — customers can swap each for another product of the same type</label>
@@ -237,6 +331,7 @@ function loadTab(tab) {
   if (tab === 'products') loadProducts();
   if (tab === 'orders') loadOrders();
   if (tab === 'messages') loadMessages();
+  if (tab === 'settings') loadSettings();
 }
 
 /* ---------- overview ---------- */
@@ -322,7 +417,7 @@ async function loadProducts() {
     <tr>
       <td>${p.name}</td>
       <td>${p.category}</td>
-      <td>$${p.price.toFixed(2)}</td>
+      <td>₹${Math.round(p.price).toLocaleString('en-IN')}</td>
       <td>${p.stock}</td>
       <td>${p.featured ? '★' : '—'}</td>
       <td>
@@ -340,9 +435,88 @@ async function loadProducts() {
 }
 
 let comboOptionProducts = [];
+let allProductsCache = [];
+
+/* ---------- text <-> structured helpers for the detail fields ---------- */
+const lines = (t) => (t || '').split('\n').map(x => x.trim()).filter(Boolean);
+const csv = (t) => (t || '').split(',').map(x => x.trim()).filter(Boolean);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+function parseDetailFields() {
+  const specs = lines(document.getElementById('p-specs').value).map((l, i) => {
+    const k = l.indexOf(':');
+    if (k < 1 || !l.slice(k + 1).trim()) throw new Error(`Specifications line ${i + 1} must look like  Label: Value`);
+    return { label: l.slice(0, k).trim(), value: l.slice(k + 1).trim() };
+  });
+  const variants = lines(document.getElementById('p-variants').value).map(l => {
+    const [name, price, stock] = l.split('|').map(x => x.trim());
+    return { name, price: price === undefined || price === '' ? null : Number(price), stock: stock === undefined || stock === '' ? null : Number(stock) };
+  });
+  for (const v of variants) {
+    if ((v.price != null && isNaN(v.price)) || (v.stock != null && isNaN(v.stock))) throw new Error(`Variant "${v.name}": price and stock must be numbers`);
+  }
+  const includedItems = lines(document.getElementById('p-included').value).map((l, i) => {
+    const parts = l.split('|').map(x => x.trim());
+    if (parts.length < 2 || !parts[0] || !parts[1]) throw new Error(`Included items line ${i + 1} must look like  Category | Item name | Qty`);
+    const q = parseInt(parts[2], 10);
+    return { category: parts[0], name: parts[1], qty: q > 0 ? q : 1, image: parts[3] || '' };
+  });
+  const faqs = lines(document.getElementById('p-faqs').value).map((l, i) => {
+    const k = l.indexOf('|');
+    if (k < 1 || !l.slice(k + 1).trim()) throw new Error(`FAQ line ${i + 1} must look like  Question | Answer`);
+    return { question: l.slice(0, k).trim(), answer: l.slice(k + 1).trim() };
+  });
+  const rating = document.getElementById('p-rating').value;
+  return {
+    images: lines(document.getElementById('p-images').value),
+    video: document.getElementById('p-video').value.trim(),
+    highlights: lines(document.getElementById('p-highlights').value),
+    specs, variants, includedItems, faqs,
+    sku: document.getElementById('p-sku').value.trim(),
+    tags: csv(document.getElementById('p-tags').value),
+    rating: rating === '' ? null : Number(rating),
+    review_count: parseInt(document.getElementById('p-reviews').value, 10) || 0,
+    colors: csv(document.getElementById('p-colors').value),
+    sizes: csv(document.getElementById('p-sizes').value),
+    delivery_info: document.getElementById('p-delivery').value.trim(),
+    shipping_policy: document.getElementById('p-shippol').value.trim(),
+    return_policy: document.getElementById('p-retpol').value.trim(),
+    related: [...document.querySelectorAll('#p-related-list input:checked')].map(i => i.value)
+  };
+}
+
+function fillDetailFields(p) {
+  p = p || {};
+  const set = (id, v) => { document.getElementById(id).value = v == null ? '' : v; };
+  set('p-images', (p.images || []).join('\n'));
+  set('p-video', p.video);
+  set('p-highlights', (p.highlights || []).join('\n'));
+  set('p-specs', (p.specs || []).map(s => `${s.label}: ${s.value}`).join('\n'));
+  set('p-variants', (p.variants || []).map(v => `${v.name} | ${v.price == null ? '' : v.price} | ${v.stock == null ? '' : v.stock}`).join('\n'));
+  set('p-included', (p.includedItems || []).map(i => [i.category, i.name, i.qty, i.image].filter((x, k) => k < 3 || x).join(' | ')).join('\n'));
+  set('p-faqs', (p.faqs || []).map(f => `${f.question} | ${f.answer}`).join('\n'));
+  set('p-sku', p.sku); set('p-tags', (p.tags || []).join(', '));
+  set('p-rating', p.rating); set('p-reviews', p.review_count || '');
+  set('p-colors', (p.colors || []).join(', ')); set('p-sizes', (p.sizes || []).join(', '));
+  set('p-delivery', p.delivery_info); set('p-shippol', p.shipping_policy); set('p-retpol', p.return_policy);
+  const rel = new Set(p.related || []);
+  document.getElementById('p-related-list').innerHTML = allProductsCache.filter(x => x.slug !== p.slug).map(x =>
+    `<label><input type="checkbox" value="${esc(x.slug)}" ${rel.has(x.slug) ? 'checked' : ''}>${esc(x.name)} <span style="color:var(--taupe)">(${esc(x.category)})</span></label>`).join('') || '<span style="color:var(--taupe)">No other products yet.</span>';
+  document.querySelectorAll('#product-form details.adv').forEach(d => { d.open = false; });
+  updateIncCounter();
+}
+
+function updateIncCounter() {
+  const rows = lines(document.getElementById('p-included').value);
+  const pieces = rows.reduce((s, l) => s + (parseInt(l.split('|')[2], 10) > 0 ? parseInt(l.split('|')[2], 10) : 1), 0);
+  document.getElementById('inc-counter').textContent = rows.length ? `${rows.length} item types · ${pieces} pieces in total` : '';
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'p-included') updateIncCounter(); });
+
 
 async function loadComboOptionProducts() {
   const all = await api('/products');
+  allProductsCache = all;
   comboOptionProducts = all.filter(item => item.category !== 'Combos');
 }
 
@@ -398,6 +572,7 @@ async function openProductModal(p) {
   document.getElementById('p-featured').checked = !!(p && p.featured);
 
   await loadComboOptionProducts();
+  fillDetailFields(p);
   document.getElementById('combo-items-rows').innerHTML = '';
   const isCombo = !!(p && p.category === 'Combos');
   document.getElementById('combo-builder-admin').style.display = isCombo ? 'block' : 'none';
@@ -441,6 +616,13 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     featured: document.getElementById('p-featured').checked
   };
 
+  try { Object.assign(payload, parseDetailFields()); }
+  catch (err) {
+    document.getElementById('product-error').textContent = err.message;
+    document.querySelectorAll('#product-form details.adv').forEach(d => { d.open = true; });
+    return;
+  }
+
   if (category.toLowerCase() === 'combos') {
     const rows = document.querySelectorAll('#combo-items-rows .combo-item-row');
     const comboItems = [];
@@ -464,6 +646,75 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
   } catch (err) {
     document.getElementById('product-error').textContent = err.message;
   }
+});
+
+/* ---------- settings + coupons ---------- */
+async function loadSettings() {
+  try {
+    const s = await api('/settings');
+    document.getElementById('s-whatsapp').value = s.whatsapp_number || '';
+    document.getElementById('s-ship').value = s.shipping_flat || 0;
+    document.getElementById('s-free').value = s.free_shipping_above || 0;
+    document.getElementById('s-delivery').value = s.delivery_info || '';
+    document.getElementById('s-shippol').value = s.shipping_policy || '';
+    document.getElementById('s-retpol').value = s.return_policy || '';
+  } catch (e) { document.getElementById('settings-msg').textContent = e.message; }
+  loadCoupons();
+}
+
+document.getElementById('settings-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('settings-msg');
+  try {
+    await api('/settings', { method: 'PUT', body: JSON.stringify({
+      whatsapp_number: document.getElementById('s-whatsapp').value,
+      shipping_flat: document.getElementById('s-ship').value,
+      free_shipping_above: document.getElementById('s-free').value,
+      delivery_info: document.getElementById('s-delivery').value,
+      shipping_policy: document.getElementById('s-shippol').value,
+      return_policy: document.getElementById('s-retpol').value
+    }) });
+    msg.style.color = '#2E7D32'; msg.textContent = 'Saved ✓';
+  } catch (err) { msg.style.color = '#B23A3A'; msg.textContent = err.message; }
+  setTimeout(() => { msg.textContent = ''; }, 3000);
+});
+
+async function loadCoupons() {
+  const rows = await api('/coupons').catch(() => []);
+  document.getElementById('coupons-table').innerHTML = rows.length ? rows.map(c => `
+    <tr>
+      <td><b>${esc(c.code)}</b></td>
+      <td>${c.type === 'percent' ? c.value + '%' + (c.max_discount ? ' (max ₹' + c.max_discount + ')' : '') : '₹' + c.value}</td>
+      <td>${c.min_order ? '₹' + c.min_order : '—'}</td>
+      <td>${c.expires_at ? new Date(c.expires_at).toLocaleDateString('en-IN') : 'Never'}</td>
+      <td>${c.active ? 'Active' : 'Paused'}</td>
+      <td><button class="btn" data-coupon-toggle="${c.id}" data-active="${c.active}">${c.active ? 'Pause' : 'Activate'}</button>
+          <button class="btn danger" data-coupon-del="${c.id}">Delete</button></td>
+    </tr>`).join('') : '<tr><td colspan="6" style="color:var(--taupe)">No coupons yet.</td></tr>';
+}
+
+document.getElementById('coupons-table').addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-coupon-toggle]'), d = e.target.closest('[data-coupon-del]');
+  if (t) { await api(`/coupons/${t.dataset.couponToggle}`, { method: 'PUT', body: JSON.stringify({ active: t.dataset.active !== 'true' }) }); loadCoupons(); }
+  if (d && confirm('Delete this coupon?')) { await api(`/coupons/${d.dataset.couponDel}`, { method: 'DELETE' }); loadCoupons(); }
+});
+
+document.getElementById('coupon-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('coupon-form-msg');
+  msg.textContent = '';
+  try {
+    await api('/coupons', { method: 'POST', body: JSON.stringify({
+      code: document.getElementById('c-code').value,
+      type: document.getElementById('c-type').value,
+      value: document.getElementById('c-value').value,
+      min_order: document.getElementById('c-min').value,
+      max_discount: document.getElementById('c-max').value,
+      expires_at: document.getElementById('c-exp').value ? document.getElementById('c-exp').value + 'T23:59:59' : null
+    }) });
+    e.target.reset();
+    loadCoupons();
+  } catch (err) { msg.textContent = err.message; }
 });
 
 /* ---------- orders ---------- */
@@ -529,16 +780,16 @@ function renderOrders() {
         </div>
         <div class="order-card-col">
           <div class="order-card-label">Delivery address</div>
-          <div class="order-address">${(o.address || '—').replace(/\n/g, '<br>')}</div>
+          <div class="order-address">${(o.address || '—').replace(/\n/g, '<br>')}${(o.city || o.state || o.pincode) ? `<br><b>${[o.city, o.state].filter(Boolean).join(', ')}${o.pincode ? ' — ' + o.pincode : ''}</b>` : ''}</div>
         </div>
         <div class="order-card-col">
           <div class="order-card-label">Items</div>
-          <div class="order-items-list">${o.items.map(i => `${i.name} × ${i.qty}`).join('<br>')}</div>
+          <div class="order-items-list">${o.items.map(i => `${i.name}${[i.variant, i.color, i.size].filter(Boolean).length ? ' (' + [i.variant, i.color, i.size].filter(Boolean).join(', ') + ')' : ''} × ${i.qty}`).join('<br>')}${(o.discount > 0 || o.shipping > 0) ? `<div style="margin-top:8px; font-size:11px; color:var(--taupe);">Subtotal ₹${(o.subtotal || 0).toLocaleString('en-IN')}${o.discount > 0 ? ` · Discount −₹${o.discount.toLocaleString('en-IN')}${o.coupon_code ? ' (' + o.coupon_code + ')' : ''}` : ''}${o.shipping > 0 ? ` · Shipping ₹${o.shipping.toLocaleString('en-IN')}` : ''}</div>` : ''}</div>
         </div>
       </div>
       <div class="order-card-footer">
         <span class="payment-badge ${o.payment_status === 'paid' ? 'paid' : 'unpaid'}">
-          ${o.payment_status === 'paid' ? '✓ Paid via Razorpay' : 'Not paid online'}
+          ${o.payment_status === 'paid' ? '✓ Paid via Razorpay' : (o.payment_method === 'COD' ? 'Cash on delivery' : 'Not paid online')}
         </span>
         <select class="status-select" data-order="${o.id}">
           ${['pending','processing','shipped','delivered','cancelled'].map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}

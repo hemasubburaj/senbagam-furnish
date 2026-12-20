@@ -352,3 +352,27 @@ h1, h2, h3, h4 {
   .footer-grid { grid-template-columns: 1fr; }
   .section { padding: 56px 0; }
 }
+
+/* ---------- shared additions: toast, quick view, card tweaks ---------- */
+.card-round { width:36px; height:36px; border-radius:50%; background:var(--white); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--moss); }
+.card-round:hover { background:var(--moss); color:var(--linen); border-color:var(--moss); }
+.product-tag.tag-out { background:#B23A3A; color:#fff; }
+.pd-badge { display:inline-block; background:var(--brass); color:var(--moss); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:4px 9px; border-radius:var(--radius); vertical-align:middle; }
+/* touch screens have no hover — keep the quick actions visible */
+@media (hover: none) { .product-quick { bottom: 10px; } }
+
+.toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); background:var(--moss); color:var(--linen); padding:12px 20px; font-size:14px; border-radius:var(--radius); opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:300; max-width:90vw; }
+.toast.show { opacity:1; transform:translate(-50%, 0); }
+
+.qv-bg { position:fixed; inset:0; background:rgba(27,32,24,.55); display:none; align-items:center; justify-content:center; z-index:250; padding:16px; }
+.qv-bg.open { display:flex; }
+.qv { background:var(--linen); max-width:760px; width:100%; max-height:90vh; overflow:auto; position:relative; padding:24px; }
+.qv-close { position:absolute; top:8px; right:12px; background:none; border:none; font-size:28px; color:var(--moss); line-height:1; }
+.qv-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; }
+.qv-grid img { width:100%; aspect-ratio:1; object-fit:cover; background:var(--linen-deep); }
+@media (max-width:640px) { .qv-grid { grid-template-columns:1fr; } }
+
+/* "ADD" bar on product cards */
+.card-add { display:block; width:calc(100% - 0px); margin-top:12px; padding:11px; text-align:center; background:var(--moss); color:var(--linen); border:none; font-size:12px; font-weight:700; letter-spacing:.1em; border-radius:3px; }
+.card-add:hover { background:var(--moss-light); }
+.product-card .card-add { cursor:pointer; }

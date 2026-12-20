@@ -37,6 +37,7 @@ app.use('/admin', adminRouter);
 app.use('/api/admin', adminApiRouter);
 
 // --- Public API routes ---
+app.use('/api/config', require('./routes/config'));
 app.use('/api/products', productsRouter);
 app.use('/api/testimonials', testimonialsRouter);
 app.use('/api/newsletter', newsletterRouter);

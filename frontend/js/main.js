@@ -22,6 +22,7 @@ async function api(path, options = {}) {
 
 /* ---------- cart (localStorage) ---------- */
 const Cart = {
+  keyOf(i) { return i.key || i.slug; },
   read() {
     try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
     catch { return []; }
@@ -30,21 +31,24 @@ const Cart = {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
     updateCartBadge();
   },
-  add(slug, name, price, image, qty = 1) {
+  // opts = { variant, color, size } — same product with different options = separate cart line
+  add(slug, name, price, image, qty = 1, opts = {}) {
     const items = Cart.read();
-    const existing = items.find(i => i.slug === slug);
-    if (existing) existing.qty += qty;
-    else items.push({ slug, name, price, image, qty });
+    const { variant = '', color = '', size = '' } = opts;
+    const key = (variant || color || size) ? [slug, variant, color, size].join('|') : slug;
+    const existing = items.find(i => Cart.keyOf(i) === key);
+    if (existing) { existing.qty += qty; existing.price = price; }
+    else items.push({ key, slug, name, price, image, qty, variant, color, size });
     Cart.write(items);
   },
-  updateQty(slug, qty) {
+  updateQty(key, qty) {
     let items = Cart.read();
-    if (qty <= 0) items = items.filter(i => i.slug !== slug);
-    else items = items.map(i => i.slug === slug ? { ...i, qty } : i);
+    if (qty <= 0) items = items.filter(i => Cart.keyOf(i) !== key);
+    else items = items.map(i => Cart.keyOf(i) === key ? { ...i, qty } : i);
     Cart.write(items);
   },
-  remove(slug) {
-    Cart.write(Cart.read().filter(i => i.slug !== slug));
+  remove(key) {
+    Cart.write(Cart.read().filter(i => Cart.keyOf(i) !== key));
   },
   clear() { Cart.write([]); },
   total() {
@@ -54,6 +58,85 @@ const Cart = {
     return Cart.read().reduce((sum, i) => sum + i.qty, 0);
   }
 };
+
+/* ---------- small shared helpers ---------- */
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Store-wide public settings (whatsapp number, shipping rule, default policies) — fetched once per page
+let _configPromise = null;
+function getConfig() {
+  if (!_configPromise) _configPromise = api('/config').catch(() => ({}));
+  return _configPromise;
+}
+
+function readList(key) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+function writeList(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
+}
+
+/* ---------- wishlist (localStorage) ---------- */
+const Wishlist = {
+  KEY: 'furnish_wishlist_v1',
+  read() { return readList(Wishlist.KEY); },
+  has(slug) { return Wishlist.read().includes(slug); },
+  toggle(slug) {
+    const list = Wishlist.read();
+    const i = list.indexOf(slug);
+    if (i >= 0) list.splice(i, 1); else list.unshift(slug);
+    writeList(Wishlist.KEY, list);
+    updateWishlistBadge();
+    return i < 0;   // true = now in wishlist
+  }
+};
+
+/* ---------- recently viewed (localStorage) ---------- */
+const Recent = {
+  KEY: 'furnish_recent_v1',
+  read() { return readList(Recent.KEY); },
+  push(slug) {
+    const list = Recent.read().filter(s => s !== slug);
+    list.unshift(slug);
+    writeList(Recent.KEY, list.slice(0, 12));
+  }
+};
+
+function updateWishlistBadge() {
+  document.querySelectorAll('[data-wish-count]').forEach(el => {
+    const n = Wishlist.read().length;
+    el.textContent = n;
+    el.style.display = n ? '' : 'none';
+  });
+}
+
+/* ---------- coupon + server-side price quote (cart & checkout) ---------- */
+const CouponStore = {
+  KEY: 'furnish_coupon_v1',
+  get() { try { return localStorage.getItem(CouponStore.KEY) || ''; } catch { return ''; } },
+  set(c) { try { localStorage.setItem(CouponStore.KEY, c); } catch {} },
+  clear() { try { localStorage.removeItem(CouponStore.KEY); } catch {} }
+};
+function cartPayloadItems() {
+  return Cart.read().map(i => ({ slug: i.slug, qty: i.qty, variant: i.variant || '', color: i.color || '', size: i.size || '' }));
+}
+// -> { subtotal, discount, shipping, total, coupon } from the server (never trust browser maths)
+function fetchQuote(coupon) {
+  return api('/orders/quote', { method: 'POST', body: JSON.stringify({ items: cartPayloadItems(), coupon: coupon || '' }) });
+}
+
+/* ---------- toast ---------- */
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
 
 function updateCartBadge() {
   document.querySelectorAll('[data-cart-count]').forEach(el => {
@@ -134,40 +217,116 @@ function formatPrice(n) {
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
 }
 
-/* ---------- product card renderer (used on home + products page) ---------- */
+/* ---------- product card renderer (home, products, related, wishlist) ---------- */
+function discountPct(p) {
+  return p.compare_at_price && p.compare_at_price > p.price
+    ? Math.round((1 - p.price / p.compare_at_price) * 100) : 0;
+}
+function needsOptions(p) {
+  return (p.variants && p.variants.length) || (p.colors && p.colors.length) || (p.sizes && p.sizes.length);
+}
 function productCardHtml(p) {
-  const hasSale = p.compare_at_price && p.compare_at_price > p.price;
+  const pct = discountPct(p);
+  const out = p.stock <= 0;
+  const addBtn = (needsOptions(p) || out)
+    ? `<a href="product.html?slug=${encodeURIComponent(p.slug)}" title="${out ? 'View details' : 'Choose options'}" class="card-round">${out ? '→' : '⚙'}</a>`
+    : `<button type="button" title="Add to cart" data-add-to-cart='${esc(JSON.stringify({ slug: p.slug, name: p.name, price: p.price, image: p.image }))}'>+</button>`;
   return `
   <article class="product-card">
     <div class="product-media">
-      ${hasSale ? `<span class="product-tag">Save ${formatPrice(p.compare_at_price - p.price)}</span>` : ''}
-      <a href="product.html?slug=${p.slug}"><img src="${p.image}" alt="${p.name}" loading="lazy"></a>
+      ${out ? '<span class="product-tag tag-out">Out of stock</span>' : (pct ? `<span class="product-tag">${pct}% off</span>` : '')}
+      <a href="product.html?slug=${encodeURIComponent(p.slug)}"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></a>
       <div class="product-quick">
-        <button type="button" title="Add to cart" data-add-to-cart='${JSON.stringify({ slug: p.slug, name: p.name, price: p.price, image: p.image })}'>+</button>
-        <a href="product.html?slug=${p.slug}" title="View details" style="width:36px;height:36px;border-radius:50%;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;">→</a>
+        ${addBtn}
+        <button type="button" title="Quick view" data-quick-view="${esc(p.slug)}">👁</button>
+        <a href="product.html?slug=${encodeURIComponent(p.slug)}" title="View details" class="card-round">→</a>
       </div>
     </div>
     <div class="product-body">
-      <div class="product-cat">${p.category} · ${p.material}</div>
-      <h3 class="product-name"><a href="product.html?slug=${p.slug}">${p.name}</a></h3>
+      <div class="product-cat">${esc(p.category)} · ${esc(p.material)}</div>
+      <h3 class="product-name"><a href="product.html?slug=${encodeURIComponent(p.slug)}">${esc(p.name)}</a></h3>
       <div class="product-price">
         <span class="price-now">${formatPrice(p.price)}</span>
-        ${hasSale ? `<span class="price-was">${formatPrice(p.compare_at_price)}</span>` : ''}
+        ${pct ? `<span class="price-was">${formatPrice(p.compare_at_price)}</span><span class="off-txt">${pct}% OFF</span>` : ''}
       </div>
+      ${(needsOptions(p) || out)
+        ? `<a class="card-add" href="product.html?slug=${encodeURIComponent(p.slug)}">${out ? 'SOLD OUT' : 'CHOOSE OPTIONS'}</a>`
+        : `<button type="button" class="card-add" data-add-to-cart='${esc(JSON.stringify({ slug: p.slug, name: p.name, price: p.price, image: p.image }))}'>ADD</button>`}
     </div>
   </article>`;
 }
 
-/* delegate add-to-cart clicks anywhere on the page */
+/* ---------- quick view modal ---------- */
+async function openQuickView(slug) {
+  let bg = document.getElementById('qv-bg');
+  if (!bg) {
+    bg = document.createElement('div');
+    bg.id = 'qv-bg';
+    bg.className = 'qv-bg';
+    bg.innerHTML = '<div class="qv" role="dialog" aria-modal="true"><button class="qv-close" aria-label="Close">×</button><div id="qv-body"></div></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('click', (e) => { if (e.target === bg || e.target.classList.contains('qv-close')) bg.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') bg.classList.remove('open'); });
+  }
+  const body = document.getElementById('qv-body');
+  body.innerHTML = '<p class="lede" style="padding:30px;">Loading…</p>';
+  bg.classList.add('open');
+  try {
+    const p = await api(`/products/${encodeURIComponent(slug)}`);
+    const pct = discountPct(p);
+    const out = p.stock <= 0;
+    const simple = !needsOptions(p) && !(p.comboItems && p.comboItems.length);
+    body.innerHTML = `
+      <div class="qv-grid">
+        <img src="${esc(p.image)}" alt="${esc(p.name)}">
+        <div>
+          <span class="eyebrow">${esc(p.category)}</span>
+          <h3 style="margin:8px 0 10px;">${esc(p.name)}</h3>
+          <div class="product-price" style="margin-bottom:10px;"><span class="price-now" style="font-size:22px;">${formatPrice(p.price)}</span>
+            ${pct ? `<span class="price-was">${formatPrice(p.compare_at_price)}</span> <span class="pd-badge">${pct}% off</span>` : ''}</div>
+          <p class="lede" style="font-size:14px;">${esc((p.description || '').slice(0, 180))}${(p.description || '').length > 180 ? '…' : ''}</p>
+          <p style="font-size:13px;color:var(--taupe);">${out ? 'Out of stock' : `${p.stock} in stock`}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            ${simple && !out ? '<button class="btn btn-primary" id="qv-add">Add to cart</button>' : ''}
+            <a class="btn btn-outline" href="product.html?slug=${encodeURIComponent(p.slug)}">${simple && !out ? 'Full details' : 'Choose options'}</a>
+          </div>
+        </div>
+      </div>`;
+    const add = document.getElementById('qv-add');
+    if (add) add.addEventListener('click', () => { Cart.add(p.slug, p.name, p.price, p.image, 1); toast(`Added ${p.name} to cart`); bg.classList.remove('open'); });
+  } catch {
+    body.innerHTML = '<p class="lede" style="padding:30px;">Could not load this product right now.</p>';
+  }
+}
+
+/* delegate add-to-cart + quick-view clicks anywhere on the page */
 function initAddToCartDelegation() {
   document.body.addEventListener('click', (e) => {
+    const qv = e.target.closest('[data-quick-view]');
+    if (qv) { openQuickView(qv.dataset.quickView); return; }
     const btn = e.target.closest('[data-add-to-cart]');
     if (!btn) return;
     const { slug, name, price, image } = JSON.parse(btn.dataset.addToCart);
     Cart.add(slug, name, price, image, 1);
+    const old = btn.textContent;
     btn.textContent = '✓';
-    setTimeout(() => { btn.textContent = '+'; }, 900);
+    toast(`Added ${name} to cart`);
+    setTimeout(() => { btn.textContent = old; }, 900);
   });
+}
+
+/* heart icon in every page header (links to wishlist.html) */
+function initWishlistNav() {
+  const actions = document.querySelector('.nav-actions');
+  if (!actions || actions.querySelector('[data-wish-link]')) return;
+  const a = document.createElement('a');
+  a.className = 'icon-btn';
+  a.href = 'wishlist.html';
+  a.setAttribute('aria-label', 'Wishlist');
+  a.setAttribute('data-wish-link', '');
+  a.innerHTML = '♡<span class="cart-count" data-wish-count style="display:none">0</span>';
+  actions.insertBefore(a, actions.firstChild);
+  updateWishlistBadge();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -176,5 +335,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
   initNewsletterForm();
   initAddToCartDelegation();
+  initWishlistNav();
   initScrollReveal();
 });
