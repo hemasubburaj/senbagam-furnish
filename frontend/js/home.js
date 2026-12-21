@@ -69,7 +69,15 @@ async function renderHomeData() {
     if (!labels.length) document.querySelector('.split-inside').hidden = true;
     const min = Math.min(...combos.map(p => p.price));
     document.querySelector('[data-combo-meta]').innerHTML = `<b>${combos.length}</b> combo${combos.length > 1 ? 's' : ''} &middot; starting at <b>${formatPrice(min)}</b>`;
-    document.querySelector('[data-combo-grid]').innerHTML = combos.slice(0, 4).map(productCardHtml).join('');
+    document.querySelector('[data-combo-grid]').innerHTML = combos.slice(0, 8).map(p => {
+      const pct = (p.compare_at_price && p.compare_at_price > p.price) ? Math.round((1 - p.price / p.compare_at_price) * 100) : 0;
+      const n = (p.comboItems || []).length;
+      return `<a class="mini" href="product.html?slug=${encodeURIComponent(p.slug)}">
+        <div class="mini-img"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">${n ? `<span class="mini-n">${n}<small>items</small></span>` : ''}</div>
+        <div class="mini-name">${esc(p.name)}</div>
+        <div class="mini-row"><div><b>${formatPrice(p.price)}</b>${pct ? `<s>${formatPrice(p.compare_at_price)}</s><em>${pct}% OFF</em>` : ''}</div><span class="mini-go">&rarr;</span></div>
+      </a>`;
+    }).join('');
     panel.hidden = false;
   }
   initScrollReveal();

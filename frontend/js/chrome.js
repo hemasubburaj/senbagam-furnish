@@ -42,6 +42,8 @@ function applyWhatsApp(cfg) {
   if (!num) { document.querySelectorAll('[data-wa-link]').forEach(a => { a.hidden = true; }); return; }
   const href = `https://wa.me/${num}?text=${encodeURIComponent('Hello Senbagam Furniture, I would like to know more about your products.')}`;
   document.querySelectorAll('[data-wa-link]').forEach(a => { a.href = href; });
+  const bulk = `https://wa.me/${num}?text=${encodeURIComponent('Hello Senbagam Furniture, I would like to place a bulk order. Please share details.')}`;
+  document.querySelectorAll('[data-bulk-link]').forEach(a => { a.href = bulk; });
   const pretty = num.length === 12 && num.startsWith('91') ? `+91 ${num.slice(2, 7)} ${num.slice(7)}` : `+${num}`;
   document.querySelectorAll('[data-wa-number]').forEach(el => { el.textContent = pretty; });
 }
@@ -196,6 +198,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       return `<div class="cd-item"><img src="${esc(i.image)}" alt=""><div class="cd-info"><a href="product.html?slug=${encodeURIComponent(i.slug)}">${esc(i.name)}</a>${opt ? `<small>${esc(opt)}</small>` : ''}<b>${formatPrice(i.price)}</b>
         <div class="cd-qty"><button type="button" data-cd-dec="${esc(k)}" aria-label="Decrease">−</button><span>${i.qty}</span><button type="button" data-cd-inc="${esc(k)}" aria-label="Increase">+</button><button type="button" class="cd-rm" data-cd-rm="${esc(k)}">Remove</button></div></div></div>`;
     }).join('');
+    const inCart = new Set(items.map(i => i.slug));
+    getAllProducts().then(all => {
+      const more = all.filter(p => !inCart.has(p.slug) && !(p.comboItems && p.comboItems.length)).slice(0, 4);
+      const box = bg.querySelector('[data-cd-body]');
+      if (!more.length || !box || box.querySelector('.cd-more')) return;
+      box.insertAdjacentHTML('beforeend', `<div class="cd-more"><b>You may also like</b>${more.map(p => `<a href="product.html?slug=${encodeURIComponent(p.slug)}"><img src="${esc(p.image)}" alt=""><span>${esc(p.name)}<em>${formatPrice(p.price)}</em></span></a>`).join('')}</div>`);
+    });
     foot().innerHTML = `<div class="cd-total"><span>Subtotal</span><b>${formatPrice(Cart.total())}</b></div><small>Shipping &amp; coupons are applied at cart / checkout.</small>
       <a class="card-add" href="checkout.html">CHECKOUT</a><a class="cd-view" href="cart.html">View full cart</a>`;
   }
