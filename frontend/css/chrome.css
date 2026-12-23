@@ -346,3 +346,36 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 @media (max-width: 760px) { .pband { min-height: 380px; } .pband-shade { background: linear-gradient(180deg, rgba(60,10,12,.8), rgba(90,20,21,.9)); } }
 @media (prefers-reduced-motion: reduce) { [data-parallax] { transform: scale(var(--ps)); } }
 .pband-in { width: 100%; }
+
+/* =========================================================
+   Values taken from Saanthi Metals' own stylesheet
+   (brand maroon #85171c, gold #d0a967, 6px buttons, uppercase 13px
+    button text, 600-weight maroon section titles, 25px header shadow,
+    .3s ease-in-out hover transitions, 22px/26px prices)
+   ========================================================= */
+:root {
+  --maroon: #85171c; --maroon-2: #9c262b; --maroon-dk: #62100f;
+  --gold: #d0a967; --gold-soft: #f2e6cf;
+  --btn-radius: 6px;
+}
+.btn, .card-add, .sw-ok, .hc-cta, .gold-btn { border-radius: var(--btn-radius); text-transform: uppercase; font-size: 13px; font-weight: 600; letter-spacing: .04em; transition: all .3s ease-in-out; }
+.btn { padding: 12px 25px; }
+.btn-primary, .card-add, .sw-ok { background: var(--maroon); color: #fff; border: 1px solid transparent; }
+.btn-primary:hover, .card-add:hover, .sw-ok:hover { background: var(--gold); color: #fff; border-color: transparent; }
+.btn-outline { border: 1px solid #333; color: #333; background: #fff; }
+.btn-outline:hover { background: #333; color: #fff; border-color: #333; }
+/* section titles: maroon, 600, 24px → 36px */
+.sec-head h2, .cb-head h2, .vid-head h2, .brands-title { color: var(--maroon); font-weight: 600; font-size: 24px; line-height: 1.3; }
+.sec-head p, .vid-head p { color: #111; font-size: 13px; }
+@media (min-width: 768px) { .sec-head h2, .cb-head h2, .vid-head h2, .brands-title { font-size: 36px; } .sec-head p, .vid-head p { font-size: 18px; } }
+/* prices */
+.price-now, .mc-price b, .mini-row b { color: #000; font-weight: 600; }
+.price-was { opacity: .6; } 
+.pd-price, #pd-price { font-size: 26px; font-weight: 600; color: #000; }
+.off-txt, .mc-off, .pd-badge { border-radius: 3px; }
+/* header + nav */
+.site-head { box-shadow: 0 0 25px rgba(0,0,0,.1); }
+.mega-side button:hover, .mega-tile:hover b, .mega-card:hover .mc-name { color: var(--gold); }
+.nav-link:hover, .nav-cat.open { color: var(--gold); }
+.sp-chips a:hover { border-color: var(--maroon); color: var(--maroon); }
+.product-card, .mega-card, .mini, .side-box { transition: all .3s ease-in-out; }
