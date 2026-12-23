@@ -111,6 +111,7 @@ async function renderCms() {
     document.querySelector('[data-banners]').hidden = false;
   }
   const videos = (cfg.videos || []).filter(v => safe(v.url));
+  const prodBySlug = {}; if (videos.length) { try { (await getAllProducts()).forEach(p => { prodBySlug[p.slug] = p; }); } catch {} }
   if (videos.length) {
     const igCode = (u) => { const m = String(u).match(/^https:\/\/(?:www\.)?instagram\.com\/(?:reel|reels|p)\/([\w-]+)/i); return m ? m[1] : ''; };
     document.querySelector('[data-vid-list]').innerHTML = videos.map((v, i) => igCode(v.url) ? `
@@ -121,7 +122,9 @@ async function renderCms() {
       <div class="vid" data-i="${i}">
         <video src="${esc(v.url)}" muted loop playsinline preload="metadata" ${i < 4 ? 'autoplay' : ''}></video>
         <button type="button" class="vid-snd" aria-label="Toggle sound">&#128263;</button>
-        <div class="vid-cap">${v.title ? `<b>${esc(v.title)}</b>` : ''}${v.product_slug ? `<a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a>` : ''}</div>
+        <div class="vid-cap">${v.title ? `<b>${esc(v.title)}</b>` : ''}${(() => { const pr = prodBySlug[v.product_slug]; return pr
+          ? `<a class="vid-prod" href="product.html?slug=${encodeURIComponent(pr.slug)}"><img src="${esc(pr.image)}" alt=""><span><b>${esc(pr.name)}</b><em>${formatPrice(pr.price)}</em></span><i>&rarr;</i></a>`
+          : (v.product_slug ? `<a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a>` : ''); })()}</div>
       </div>`).join('');
     const list = document.querySelector('[data-vid-list]');
     if (videos.length > 2) list.insertAdjacentHTML('beforeend', list.innerHTML.replace(/data-i=/g, 'aria-hidden="true" data-i='));
