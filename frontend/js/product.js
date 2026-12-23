@@ -561,17 +561,54 @@ async function initComboBuilder(slots) {
   extendGallery(slots.map(s => (comboSelections[s.slotLabel] || {}).image).filter(Boolean));
   $('combo-visual').addEventListener('click', e => {
     const c = e.target.closest('[data-vslot]'); if (!c) return;
-    const sel = document.querySelector(`[data-slot-select="${c.dataset.vslot}"]`);
-    if (sel) { sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus(); }
+    openSwapModal(slots, +c.dataset.vslot);
   });
 }
+/* "Choose your {piece}" modal — photo tiles, sold-out disabled, Confirm Selection */
+function openSwapModal(slots, i) {
+  const slot = slots[i];
+  const options = comboCategoryProducts[slot.optionType] || [];
+  const current = comboSelections[slot.slotLabel];
+  let pick = current && current.slug;
+  document.getElementById('swap-modal')?.remove();
+  const m = document.createElement('div');
+  m.id = 'swap-modal'; m.className = 'sw-bg';
+  const draw = () => {
+    const base = current ? current.price : 0;
+    m.innerHTML = `<div class="sw" role="dialog" aria-modal="true" aria-label="Choose your ${esc(slot.slotLabel)}">
+      <button type="button" class="sw-x" aria-label="Close">&times;</button>
+      <h3>Choose your ${esc(slot.slotLabel)}</h3>
+      <p>Pick the ${esc(slot.slotLabel.toLowerCase())} you want in this combo. The combo total updates automatically.</p>
+      <div class="sw-grid">${options.map(o => {
+        const out = !(o.stock > 0), d = o.price - base;
+        return `<button type="button" class="sw-opt ${o.slug === pick ? 'on' : ''} ${out ? 'out' : ''}" data-slug="${esc(o.slug)}" ${out ? 'disabled' : ''}>
+          <span class="sw-img">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : ''}${out ? '<em>SOLD OUT</em>' : ''}<i class="sw-tick">&#10003;</i></span>
+          <b>${esc(o.name)}</b><span class="sw-p">${formatPrice(o.price)}${o.slug !== (current && current.slug) && !out ? `<small>${d >= 0 ? '+' : '−'}${formatPrice(Math.abs(d))}</small>` : ''}</span></button>`;
+      }).join('')}</div>
+      <button type="button" class="btn btn-primary sw-ok">Confirm Selection</button></div>`;
+  };
+  const close = () => { m.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc_); };
+  const esc_ = (e) => { if (e.key === 'Escape') close(); };
+  m.addEventListener('click', e => {
+    if (e.target === m || e.target.closest('.sw-x')) return close();
+    const o = e.target.closest('.sw-opt');
+    if (o && !o.disabled) { pick = o.dataset.slug; draw(); return; }
+    if (e.target.closest('.sw-ok')) {
+      const sel = document.querySelector(`[data-slot-select="${i}"]`);
+      if (sel && pick) { sel.value = pick; sel.dispatchEvent(new Event('change')); }
+      close();
+    }
+  });
+  draw(); document.body.appendChild(m); document.body.style.overflow = 'hidden'; document.addEventListener('keydown', esc_);
+}
+
 /* every piece in the combo, with its photo — updates live when a piece is swapped */
 function renderComboVisual(slots) {
   const box = $('combo-visual'); if (!box) return;
-  box.innerHTML = `<div class="cv-head"><b>What&rsquo;s in this combo</b><span>${slots.length} pieces &middot; tap a piece to swap it</span></div>
+  box.innerHTML = `<div class="cv-head"><b>What&rsquo;s in this combo</b><span>${slots.length} pieces &middot; tap a piece to change it</span></div>
     <div class="cv-grid">${slots.map((s, i) => {
       const p = comboSelections[s.slotLabel] || {};
-      return `<button type="button" class="cv-card" data-vslot="${i}"><span class="cv-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name || s.slotLabel)}" loading="lazy">` : ''}</span><span class="cv-label">${esc(s.slotLabel)}</span><span class="cv-name">${esc(p.name || '')}</span><span class="cv-price">${p.price != null ? formatPrice(p.price) : ''}</span></button>`;
+      return `<button type="button" class="cv-card" data-vslot="${i}"><span class="cv-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name || s.slotLabel)}" loading="lazy">` : ''}</span><span class="cv-label">${esc(s.slotLabel)}</span><span class="cv-name">${esc(p.name || '')}</span><span class="cv-price">${p.price != null ? formatPrice(p.price) : ''}</span><span class="cv-change">Change</span></button>`;
     }).join('')}</div>`;
 }
 function extendGallery(srcs) {
