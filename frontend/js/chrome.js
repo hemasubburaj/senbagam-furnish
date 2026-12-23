@@ -241,3 +241,28 @@ async function renderCategoryBlocks() {
   host.querySelectorAll('.product-card').forEach(c => c.classList.add('is-visible'));
 }
 document.addEventListener('DOMContentLoaded', () => { renderCategoryBlocks(); });
+
+
+/* ---------- gentle parallax (images drift slower than the page) ---------- */
+(function parallax() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const vh = window.innerHeight;
+    document.querySelectorAll('[data-parallax]').forEach(el => {
+      const host = el.parentElement, r = host.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const speed = parseFloat(el.dataset.parallax) || 0.08;
+      const d = (r.top + r.height / 2 - vh / 2) * speed;
+      el.style.setProperty('--py', (-d).toFixed(1) + 'px');
+    });
+    // footer wordmark drifts up as it enters
+    const g = document.querySelector('.foot-giant');
+    if (g) { const r = g.getBoundingClientRect(); if (r.top < vh) g.style.transform = `translateY(${((r.top - vh) * 0.12).toFixed(1)}px)`; }
+  }
+  const on = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on);
+  document.addEventListener('DOMContentLoaded', () => setTimeout(update, 400));
+  window.addEventListener('load', () => setTimeout(update, 600));
+})();

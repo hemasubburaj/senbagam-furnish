@@ -551,10 +551,41 @@ async function initComboBuilder(slots) {
       updateSlotPrice(i, chosen);
       updateComboTotal();
       updateWhatsApp();
+      renderComboVisual(slots);
     });
   });
   updateComboTotal();
   updateWhatsApp();
+  renderComboVisual(slots);
+  // add every default item's photo to the main gallery (real product images only)
+  extendGallery(slots.map(s => (comboSelections[s.slotLabel] || {}).image).filter(Boolean));
+  $('combo-visual').addEventListener('click', e => {
+    const c = e.target.closest('[data-vslot]'); if (!c) return;
+    const sel = document.querySelector(`[data-slot-select="${c.dataset.vslot}"]`);
+    if (sel) { sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus(); }
+  });
+}
+/* every piece in the combo, with its photo — updates live when a piece is swapped */
+function renderComboVisual(slots) {
+  const box = $('combo-visual'); if (!box) return;
+  box.innerHTML = `<div class="cv-head"><b>What&rsquo;s in this combo</b><span>${slots.length} pieces &middot; tap a piece to swap it</span></div>
+    <div class="cv-grid">${slots.map((s, i) => {
+      const p = comboSelections[s.slotLabel] || {};
+      return `<button type="button" class="cv-card" data-vslot="${i}"><span class="cv-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name || s.slotLabel)}" loading="lazy">` : ''}</span><span class="cv-label">${esc(s.slotLabel)}</span><span class="cv-name">${esc(p.name || '')}</span><span class="cv-price">${p.price != null ? formatPrice(p.price) : ''}</span></button>`;
+    }).join('')}</div>`;
+}
+function extendGallery(srcs) {
+  const have = new Set(gItems.map(g => g.src));
+  const fresh = [...new Set(srcs)].filter(s => !have.has(s));
+  if (!fresh.length) return;
+  const vid = gItems.filter(g => g.type === 'video');
+  gItems = [...gItems.filter(g => g.type === 'img'), ...fresh.map(src => ({ type: 'img', src })), ...vid];
+  $('g-thumbs').innerHTML = gItems.map((it, i) => `
+    <button class="g-thumb ${i === gIndex ? 'active' : ''}" data-i="${i}" aria-label="Show ${it.type === 'video' ? 'video' : 'image ' + (i + 1)}">
+      ${it.type === 'img' ? `<img src="${esc(it.src)}" alt="" loading="lazy">` : `<img src="${esc(gItems[0].src)}" alt=""><span class="play">▶</span>`}
+    </button>`).join('');
+  $('g-prev').style.display = $('g-next').style.display = '';
+  $('g-thumbs').style.display = '';
 }
 function updateSlotPrice(index, product) {
   const el = document.querySelector(`[data-slot-price="${index}"]`);

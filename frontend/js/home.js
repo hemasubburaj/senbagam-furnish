@@ -46,7 +46,7 @@ async function renderHomeData() {
   if (rooms) {
     rooms.innerHTML = tax.length ? tax.map(c => `
       <a class="room" href="${catUrl(c.name)}">
-        <img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy">
+        <img data-parallax="0.07" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy">
         <div class="room-info"><div><h3>${esc(c.name)}</h3><small>${c.count} product${c.count > 1 ? 's' : ''} &middot; from ${formatPrice(c.min)}</small></div><span class="room-go">&rarr;</span></div>
       </a>`).join('') : '<p class="lede" style="grid-column:1/-1;text-align:center">Products are loading&hellip;</p>';
   }
@@ -124,6 +124,7 @@ async function renderCms() {
         <div class="vid-cap">${v.title ? `<b>${esc(v.title)}</b>` : ''}${v.product_slug ? `<a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a>` : ''}</div>
       </div>`).join('');
     const list = document.querySelector('[data-vid-list]');
+    if (videos.length > 2) list.insertAdjacentHTML('beforeend', list.innerHTML.replace(/data-i=/g, 'aria-hidden="true" data-i='));
     list.addEventListener('click', e => {
       const b = e.target.closest('.vid-snd'); if (!b) return;
       const v = b.parentElement.querySelector('video'); if (!v) return; v.muted = !v.muted; b.innerHTML = v.muted ? '&#128263;' : '&#128266;'; v.play().catch(() => {});
@@ -135,17 +136,24 @@ async function renderCms() {
     }
     document.querySelector('[data-vid-prev]').onclick = () => list.scrollBy({ left: -list.clientWidth * .8, behavior: 'smooth' });
     document.querySelector('[data-vid-next]').onclick = () => list.scrollBy({ left: list.clientWidth * .8, behavior: 'smooth' });
-    // gentle auto-scroll ("running"), paused on hover / touch / reduced-motion
+    // continuous "running" marquee: smooth, seamless, pauses on hover / touch
     if (videos.length > 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let paused = false, dir = 1;
-      ['mouseenter', 'touchstart', 'focusin'].forEach(ev => list.addEventListener(ev, () => { paused = true; }, { passive: true }));
-      ['mouseleave', 'touchend', 'focusout'].forEach(ev => list.addEventListener(ev, () => { setTimeout(() => { paused = false; }, 1500); }, { passive: true }));
-      setInterval(() => {
-        if (paused || document.hidden) return;
-        const max = list.scrollWidth - list.clientWidth;
-        if (list.scrollLeft >= max - 2) dir = -1; else if (list.scrollLeft <= 2) dir = 1;
-        list.scrollBy({ left: dir * list.querySelector('.vid').offsetWidth * 0.5, behavior: 'smooth' });
-      }, 3200);
+      let paused = false, resume;
+      const hold = () => { paused = true; clearTimeout(resume); };
+      const release = (ms) => { clearTimeout(resume); resume = setTimeout(() => { paused = false; }, ms); };
+      list.addEventListener('mouseenter', hold); list.addEventListener('mouseleave', () => release(300));
+      list.addEventListener('touchstart', hold, { passive: true }); list.addEventListener('touchend', () => release(2500), { passive: true });
+      list.addEventListener('wheel', () => { hold(); release(2000); }, { passive: true });
+      const half = () => list.scrollWidth / 2;
+      let pos = list.scrollLeft;
+      (function step() {
+        if (!paused && !document.hidden) {
+          pos = list.scrollLeft + 0.8;
+          if (pos >= half()) pos -= half();
+          list.scrollLeft = pos;
+        }
+        requestAnimationFrame(step);
+      })();
     }
     document.querySelector('[data-videos]').hidden = false;
   }

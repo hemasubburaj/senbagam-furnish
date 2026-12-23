@@ -239,3 +239,16 @@ body { background:#fff; }
 .mbar .mn .p { font-size:17px; font-weight:800; color:var(--maroon); }
 .pd-gallery img, .pd-main img { border-radius:20px; }
 @media (max-width:760px) { .trust { grid-template-columns:repeat(2,1fr); } }
+
+/* combo: all pieces with photos */
+.combo-visual { margin: 6px 0 18px; }
+.cv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.cv-head b { color: var(--maroon); font-size: 16px; } .cv-head span { color: var(--taupe); font-size: 12.5px; }
+.cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.cv-card { display: flex; flex-direction: column; gap: 3px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 7px; cursor: pointer; font: inherit; transition: .2s; }
+.cv-card:hover { border-color: var(--maroon); box-shadow: var(--shadow); transform: translateY(-2px); }
+.cv-img { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--cream-2); display: block; }
+.cv-img img { width: 100%; height: 100%; object-fit: cover; }
+.cv-label { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink, #7A5A12); margin-top: 4px; }
+.cv-name { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cv-price { font-size: 12.5px; font-weight: 800; color: var(--maroon); }
