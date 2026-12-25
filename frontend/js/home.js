@@ -27,11 +27,41 @@ function initHeroSlider() {
   paint(); restart();
 }
 
+/* ---------- hero: collection cards (combos + categories) from live data ---------- */
+function renderHeroCards(products, tax) {
+  const track = document.querySelector('[data-hc2-track]');
+  if (!track) return;
+  const maxOff = (list) => Math.max(0, ...list.map(p => (p.compare_at_price && p.compare_at_price > p.price) ? Math.round((1 - p.price / p.compare_at_price) * 100) : 0));
+  const cards = [];
+  products.filter(p => p.category === 'Combos').forEach(p => {
+    const off = maxOff([p]), n = (p.comboItems || []).length;
+    cards.push({ title: p.name.replace(/\s+[—-]\s+.*/, ''), sub: n ? `${n} pieces · swap any piece` : esc(p.category), meta: `From ${formatPrice(p.price)}`, img: p.image, href: `product.html?slug=${encodeURIComponent(p.slug)}`, off });
+  });
+  tax.filter(c => c.name !== 'Combos').forEach(c => {
+    cards.push({ title: c.name, sub: `${c.count} product${c.count > 1 ? 's' : ''}`, meta: `From ${formatPrice(c.min)}`, img: c.image, href: catUrl(c.name), off: maxOff(c.products) });
+  });
+  if (!cards.length) { track.closest('.hc2').hidden = true; return; }
+  track.innerHTML = cards.map(c => `
+    <a class="hcard" href="${c.href}">
+      <img src="${esc(c.img)}" alt="" loading="lazy">
+      <div class="hcard-top"><h3>${esc(c.title)}</h3><p>${c.sub}</p></div>
+      <div class="hcard-bot">${c.off ? `<span class="hcard-pill">UP TO ${c.off}% OFF</span>` : ''}
+        <div class="hcard-row"><div><b>Shop now</b><small>${c.meta}</small></div><span class="hcard-go">&rarr;</span></div></div>
+    </a>`).join('');
+  const thumb = document.querySelector('[data-hc2-thumb]');
+  const upd = () => { const w = track.scrollWidth, v = track.clientWidth; const r = v / w; thumb.style.width = Math.max(12, r * 100) + '%'; thumb.style.marginLeft = (w > v ? (track.scrollLeft / (w - v)) * (100 - Math.max(12, r * 100)) : 0) + '%'; };
+  track.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+  const step = () => track.querySelector('.hcard').offsetWidth + 16;
+  document.querySelector('[data-hc2-prev]').onclick = () => track.scrollBy({ left: -step() * 2, behavior: 'smooth' });
+  document.querySelector('[data-hc2-next]').onclick = () => track.scrollBy({ left: step() * 2, behavior: 'smooth' });
+}
+
 /* ---------- everything driven by live product data ---------- */
 async function renderHomeData() {
   let products = [];
   try { products = await getAllProducts(); } catch { /* fall through */ }
   const tax = buildTaxonomy(products);
+  renderHeroCards(products, tax);
 
   // gold band
   const band = document.querySelector('[data-cat-band]');
@@ -122,9 +152,9 @@ async function renderCms() {
       <div class="vid" data-i="${i}">
         <video src="${esc(v.url)}" muted loop playsinline preload="metadata" ${i < 4 ? 'autoplay' : ''}></video>
         <button type="button" class="vid-snd" aria-label="Toggle sound">&#128263;</button>
-        <div class="vid-cap">${v.title ? `<b>${esc(v.title)}</b>` : ''}${(() => { const pr = prodBySlug[v.product_slug]; return pr
-          ? `<a class="vid-prod" href="product.html?slug=${encodeURIComponent(pr.slug)}"><img src="${esc(pr.image)}" alt=""><span><b>${esc(pr.name)}</b><em>${formatPrice(pr.price)}</em></span><i>&rarr;</i></a>`
-          : (v.product_slug ? `<a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a>` : ''); })()}</div>
+        <div class="vid-cap">${(() => { const pr = prodBySlug[v.product_slug]; const off = pr && pr.compare_at_price > pr.price ? Math.round((1 - pr.price / pr.compare_at_price) * 100) : 0; return pr
+          ? `<a class="vid-prod" href="product.html?slug=${encodeURIComponent(pr.slug)}"><img src="${esc(pr.image)}" alt=""><span><b>${esc(pr.name)}</b><em>${formatPrice(pr.price)}${off ? `<s>${formatPrice(pr.compare_at_price)}</s>` : ''}</em>${off ? `<u>${off}% OFF</u>` : ''}</span><i>&rarr;</i></a>`
+          : (v.title ? `<b>${esc(v.title)}</b>` : '') + (v.product_slug ? `<a href="product.html?slug=${encodeURIComponent(v.product_slug)}">Tap to shop &rarr;</a>` : ''); })()}</div>
       </div>`).join('');
     const list = document.querySelector('[data-vid-list]');
     if (videos.length > 2) list.insertAdjacentHTML('beforeend', list.innerHTML.replace(/data-i=/g, 'aria-hidden="true" data-i='));
@@ -180,7 +210,6 @@ async function renderCms() {
 
 document.addEventListener('DOMContentLoaded', () => {
   renderCms();
-  initHeroSlider();
   renderHomeData();
   renderTestimonials();
 });
